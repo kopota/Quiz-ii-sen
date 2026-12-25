@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>いいセン！オンライン対戦</title>
+  <style>
+    :root {
+      --bg: #fff8eb;
+      --card: #ffffff;
+      --primary: #ff5e2b;
+      --primary-dark: #d94316;
+      --accent: #0ea5e9;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e5cc;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#f0dcc0 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text);
+      min-height: 100dvh;
+    }
+    header {
+      background: #fff;
+      border-bottom: 2px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .container { max-width: 540px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+      margin-bottom: 14px;
+    }
+    .hidden { display: none !important; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    h3 { margin: 0 0 10px; font-size: 15px; color: var(--muted); }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--muted); }
+    input[type="text"], input[type="number"], input[type="password"], select {
+      width: 100%; padding: 14px; font-size: 16px;
+      border: 2px solid #e5e7eb; border-radius: 12px;
+      outline: none; background: #fff;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .btn {
+      width: 100%; border: none; border-radius: 14px;
+      padding: 15px; font-size: 16px; font-weight: 800;
+      cursor: pointer; transition: transform 0.08s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 0 var(--primary-dark); }
+    .btn-sub { background: #f3f4f6; color: var(--text); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 9px 12px; font-size: 13px; width: auto; border-radius: 10px; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .room-code {
+      font-size: 38px; font-weight: 900; letter-spacing: 6px;
+      text-align: center; color: var(--primary);
+      background: #fff3ed; border: 2px dashed var(--primary);
+      border-radius: 14px; padding: 12px; margin: 8px 0 12px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      background: #f3f4f6; color: var(--text); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .chip.done { background: #dcfce7; color: #166534; }
+    .question-box {
+      background: #fff8eb; border: 2px solid #fde68a; border-radius: 14px;
+      padding: 18px; font-size: 20px; font-weight: 800; line-height: 1.5; text-align: center;
+    }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 800;
+      padding: 3px 8px; border-radius: 999px; margin-bottom: 8px;
+      background: #fde68a; color: #92400e;
+    }
+    .unit-row { display: flex; align-items: center; gap: 8px; }
+    .unit-label { font-size: 18px; font-weight: 800; white-space: nowrap; }
+    .result-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: 12px; background: #f9fafb;
+      margin-bottom: 8px; border: 2px solid transparent;
+    }
+    .result-item.median { background: #dcfce7; border-color: #22c55e; }
+    .result-item.extreme { background: #fee2e2; border-color: #ef4444; }
+    .result-val { font-size: 22px; font-weight: 900; }
+    .result-tag { font-size: 11px; font-weight: 800; margin-left: 6px; }
+    .comment-box {
+      background: #eff6ff; border: 2px solid #bfdbfe; border-radius: 14px;
+      padding: 14px; font-size: 15px; line-height: 1.6;
+    }
+    .spinner {
+      width: 44px; height: 44px; border: 5px solid #fde68a; border-top-color: var(--primary);
+      border-radius: 50%; animation: spin 0.9s linear infinite; margin: 20px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error-msg { color: var(--bad); font-size: 13px; font-weight: 700; margin-top: 8px; text-align: center; }
+    details summary { font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🎯</div>
+    <div>いいセン！オンライン対戦</div>
+  </div>
+  <button id="btn-leave" class="btn btn-sub btn-sm hidden">退出</button>
+</header>
+
+<div class="container">
+  <!-- 接続中画面 -->
+  <div id="view-loading" class="card" style="text-align:center;">
+    <div class="spinner"></div>
+    <div id="loading-text" style="font-weight:700;">サーバーに接続しています...</div>
+  </div>
+
+  <!-- ホーム画面 -->
+  <div id="view-home" class="card hidden">
+    <h2>ニックネームを入力して参加</h2>
+    <label for="input-name">ニックネーム</label>
+    <input type="text" id="input-name" placeholder="例：そえだ" maxlength="12" />
+
+    <div class="mt-4">
+      <button id="btn-create-room" class="btn btn-primary">新しく部屋をつくる（ホスト）</button>
+    </div>
+
+    <hr style="border:none; border-top:2px dashed var(--border); margin:20px 0;" />
+
+    <label for="input-room-code">4桁のルームコードで入室</label>
+    <div class="row">
+      <input type="text" id="input-room-code" placeholder="1234" inputmode="numeric" maxlength="4" style="letter-spacing:4px; text-align:center; font-weight:800;" />
+      <button id="btn-join-room" class="btn btn-accent" style="width:140px; flex-shrink:0;">入室</button>
+    </div>
+    <div id="home-error" class="error-msg"></div>
+  </div>
+
+  <!-- ロビー画面 -->
+  <div id="view-lobby" class="hidden">
+    <div class="card">
+      <div style="text-align:center; font-size:13px; font-weight:700; color:var(--muted);">ルームコード</div>
+      <div id="lobby-room-code" class="room-code">----</div>
+      <button id="btn-copy-link" class="btn btn-sub">招待リンクをコピー</button>
+    </div>
+
+    <div class="card">
+      <h3>参加者（<span id="lobby-player-count">0</span>人）</h3>
+      <div id="lobby-players" class="chips"></div>
+    </div>
+
+    <div id="host-lobby-panel" class="card hidden">
+      <h3>ホスト設定</h3>
+      <label for="select-theme">出題ジャンル</label>
+      <select id="select-theme">
+        <option value="all">バランスよくおまかせ</option>
+        <option value="borderline">感覚のボーダーライン系</option>
+        <option value="fermi">フェルミ推定系</option>
+        <option value="if">もしも・未来予想系</option>
+        <option value="love">恋愛・人間関係系</option>
+      </select>
+
+      <details class="mt-3">
+        <summary>AI司会者の設定（任意・Gemini APIキー）</summary>
+        <div class="mt-2">
+          <input type="password" id="input-api-key" placeholder="AIza...（空欄でも内蔵問題で遊べます）" />
+          <div style="font-size:11px; color:var(--muted); margin-top:4px;">※この端末のみに保存され、他の参加者には送信されません。</div>
+        </div>
+      </details>
+
+      <button id="btn-start-game" class="btn btn-primary mt-4">ゲームスタート！</button>
+    </div>
+
+    <div id="guest-lobby-wait" class="card hidden" style="text-align:center; font-weight:700; color:var(--muted);">
+      ホストがゲームを開始するのを待っています...
+    </div>
+  </div>
+
+  <!-- 回答中画面 -->
+  <div id="view-answering" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="badge" id="q-category">お題</span>
+        <span style="font-size:13px; font-weight:800; color:var(--muted);">第 <span id="q-round">1</span> 問</span>
+      </div>
+      <div id="q-text" class="question-box">読み込み中...</div>
+      <div class="row mt-3">
+        <button id="btn-speak-q" class="btn btn-sub btn-sm" style="flex:1;">🔊 読み上げ</button>
+        <button id="btn-skip-q" class="btn btn-sub btn-sm hidden" style="flex:1;">🔄 問題を変える</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="answer-form">
+        <label for="input-answer">あなたの回答（他の人には見えません）</label>
+        <div class="unit-row">
+          <input type="number" id="input-answer" step="any" inputmode="decimal" placeholder="数字を入力" />
+          <span id="q-unit" class="unit-label"></span>
+        </div>
+        <button id="btn-submit-answer" class="btn btn-primary mt-3">この数字で送信！</button>
+      </div>
+      <div id="answer-done" class="hidden" style="text-align:center;">
+        <div style="font-size:18px; font-weight:900; color:var(--ok);">✅ 送信しました！</div>
+        <div style="font-size:14px; color:var(--muted); margin-top:4px;">
+          あなたの回答：<strong id="my-sent-val"></strong> <span id="my-sent-unit"></span>
+        </div>
+        <button id="btn-edit-answer" class="btn btn-sub btn-sm mt-3" style="margin:12px auto 0;">答えを書き直す</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>提出状況（<span id="submit-count">0</span> / <span id="total-count">0</span>）</h3>
+      <div id="answering-status" class="chips"></div>
+      <button id="btn-reveal" class="btn btn-accent mt-4 hidden">一斉オープン！</button>
+    </div>
+  </div>
+
+  <!-- 結果発表画面 -->
+  <div id="view-revealed" class="hidden">
+    <div class="card">
+      <div style="font-size:12px; font-weight:700; color:var(--muted);" id="rev-q-text"></div>
+      <h2 class="mt-2">結果発表！</h2>
+      <div id="results-list"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:13px; font-weight:800; color:#1d4ed8;">🎤 AI司会者のツッコミ</span>
+        <button id="btn-speak-comment" class="btn btn-sub btn-sm">🔊 読む</button>
+      </div>
+      <div id="rev-comment" class="comment-box">集計中...</div>
+    </div>
+
+    <div class="card">
+      <h3>現在のスコア</h3>
+      <div id="scoreboard"></div>
+      <button id="btn-next-round" class="btn btn-primary mt-4 hidden">次の問題へ！</button>
+      <div id="guest-next-wait" class="hidden" style="text-align:center; font-size:13px; color:var(--muted); margin-top:12px;">
+        ホストが次の問題へ進むのを待っています...
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import {
+    getFirestore, doc, setDoc, getDoc, updateDoc, collection,
+    onSnapshot, getDocs, writeBatch, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCvBKFwYfP-xG_HO3pT3xBvFfqswfu2qiM",
+    authDomain: "quiz-c6e40.firebaseapp.com",
+    projectId: "quiz-c6e40",
+    storageBucket: "quiz-c6e40.firebasestorage.app",
+    messagingSenderId: "1032003567250",
+    appId: "1:1032003567250:web:52d6344fafe82756fcb04b"
+  };
+
+  // 内蔵フォールバック問題集（APIキー未設定・エラー時でも動作）
+  const FALLBACK_QUESTIONS = [
+    { category: "borderline", text: "「老舗」と呼べるのは、創業何年以上のお店？", unit: "年" },
+    { category: "borderline", text: "「きれい好き」とは、1週間に何回掃除する人？", unit: "回" },
+    { category: "borderline", text: "「ちょっと贅沢なランチ」の金額はいくら？", unit: "円" },
+    { category: "borderline", text: "「じっくり煮込んだカレー」とは、何時間煮込んだもの？", unit: "時間" },
+    { category: "borderline", text: "「病弱な人」とは、1年間に何日以上寝込んでしまう人？", unit: "日" },
+    { category: "borderline", text: "「夜更かしした」と言える就寝時間は何時？", unit: "時" },
+    { category: "fermi", text: "かっぱえびせん1袋に入っている本数は？", unit: "本" },
+    { category: "fermi", text: "一般的なコンビニの店内にある商品の種類数は？", unit: "種類" },
+    { category: "fermi", text: "小学1年生が1年間で新しく覚える漢字の数は？", unit: "個" },
+    { category: "fermi", text: "一生のうちに人間が食べるラーメンの杯数は？", unit: "杯" },
+    { category: "if", text: "タイムマシンが市販されたら、販売価格はいくら？", unit: "万円" },
+    { category: "if", text: "スマホの電池が「1回の充電で1ヶ月持つ」なら、いくらまで出せる？", unit: "万円" },
+    { category: "if", text: "次に新しい元号に変わるのは西暦何年？", unit: "年" },
+    { category: "love", text: "「義理チョコ」1つにかける一般的な金額は？", unit: "円" },
+    { category: "love", text: "「初デート」の滞在時間としてちょうどいいのは何時間？", unit: "時間" },
+    { category: "love", text: "連絡が返ってこなくて「ちょっと心配になる」のは何時間後？", unit: "時間" }
+  ];
+
+  // 状態管理
+  let app, auth, db;
+  let myUid = null;
+  let myName = localStorage.getItem("iisen_name") || "";
+  let currentRoomId = null;
+  let roomData = null;
+  let playersList = [];
+  let unsubRoom = null;
+  let unsubPlayers = null;
+  let mySubmittedValue = null;
+  let mySubmittedRound = -1;
+  let lastRevealedRoundProcessed = -1;
+  let usedQuestionTexts = new Set();
+
+  // DOMヘルパー
+  const $ = (id) => document.getElementById(id);
+  function showView(name) {
+    ["loading", "home", "lobby", "answering", "revealed"].forEach(v => {
+      $("view-" + v).classList.toggle("hidden", v !== name);
+    });
+    $("btn-leave").classList.toggle("hidden", name === "loading" || name === "home");
+  }
+
+  function speakText(text) {
+    if (!("speechSynthesis" in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP";
+    u.rate = 1.05;
+    window.speechSynthesis.speak(u);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[s]));
+  }
+
+  // Gemini API（任意）または内蔵問題
+  async function generateQuestion(theme) {
+    const apiKey = localStorage.getItem("iisen_gemini_key") || "";
+    const categoryNames = {
+      all: "日常の曖昧な基準・フェルミ推定・もしも系からランダム",
+      borderline: "言葉の定義や感覚のボーダーライン系",
+      fermi: "誰も正確には知らないフェルミ推定系",
+      if: "もしも・未来予想系",
+      love: "恋愛・人間関係の感覚系"
+    };
+
+    if (apiKey) {
+      try {
+        const prompt = `パーティーゲーム『クイズいいセン行きまSHOW！』風の質問を1問だけ作成してください。
+テーマ: ${categoryNames[theme] || categoryNames.all}
+条件:
+- 明確な正解を一般人が知っている知識クイズは禁止
+- 答えが0〜5程度の狭すぎる範囲や、兆・京などの巨大すぎる数値になる質問は禁止
+- 全員が数字だけで回答できるよう、単位を明記すること
+- JSONのみを出力すること: {"text":"問題文","unit":"単位","category":"${theme}"}`;
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const parsed = JSON.parse(raw);
+          if (parsed.text && parsed.unit) {
+            return { text: parsed.text, unit: parsed.unit, category: parsed.category || theme };
+          }
+        }
+      } catch (e) {
+        console.warn("Gemini question fallback:", e);
+      }
+    }
+
+    let pool = theme === "all"
+      ? FALLBACK_QUESTIONS
+      : FALLBACK_QUESTIONS.filter(q => q.category === theme);
+    if (pool.length === 0) pool = FALLBACK_QUESTIONS;
+    let unused = pool.filter(q => !usedQuestionTexts.has(q.text));
+    if (unused.length === 0) {
+      usedQuestionTexts.clear();
+      unused = pool;
+    }
+    const picked = unused[Math.floor(Math.random() * unused.length)];
+    usedQuestionTexts.add(picked.text);
+    return picked;
+  }
+
+  async function generateHostComment(question, entries, medianVals, minVal, maxVal, applyExtreme) {
+    const apiKey = localStorage.getItem("iisen_gemini_key") || "";
+    const summaryText = entries.map(e => `${e.name}:${e.value}${question.unit}`).join("、");
+    if (apiKey) {
+      try {
+        const prompt = `あなたはクイズ番組の明るい司会者です。以下のお題と全員の回答を見て、中央値の人を褒めつつ、一番ズレている回答へ愛のあるツッコミを2文以内（80文字前後）で書いてください。
+お題: ${question.text}
+全員の回答: ${summaryText}
+中央値: ${medianVals.join(" / ")}${question.unit}`;
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (txt) return txt;
+        }
+      } catch (e) {
+        console.warn("Gemini comment fallback:", e);
+      }
+    }
+
+    if (!applyExtreme) {
+      return `みんな感覚がかなり近くて平和な回でした！中央値は ${medianVals.join("・")}${question.unit} です。`;
+    }
+    const medNames = entries.filter(e => medianVals.includes(e.value)).map(e => e.name).join("・");
+    const minNames = entries.filter(e => e.value === minVal).map(e => e.name).join("・");
+    const maxNames = entries.filter(e => e.value === maxVal).map(e => e.name).join("・");
+    return `お見事！${medNames}さんがピッタリ中央値（${medianVals[0]}${question.unit}）です！一方で ${minNames}さん（${minVal}）と ${maxNames}さん（${maxVal}）の感覚の振り切り具合がいい味出してますね！`;
+  }
+
+  // Firebase初期化
+  async function init() {
+    try {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      const cred = await signInAnonymously(auth);
+      myUid = cred.user.uid;
+
+      $("input-name").value = myName;
+      $("input-api-key").value = localStorage.getItem("iisen_gemini_key") || "";
+
+      const params = new URLSearchParams(window.location.search);
+      const r = params.get("room");
+      if (r && /^\d{4}$/.test(r)) {
+        $("input-room-code").value = r;
+      }
+      showView("home");
+    } catch (e) {
+      console.error(e);
+      $("loading-text").textContent = "接続エラー: " + e.message;
+    }
+  }
+
+  // ルーム作成・参加
+  function randomCode() {
+    return String(Math.floor(1000 + Math.random() * 9000));
+  }
+
+  async function createRoom() {
+    const name = $("input-name").value.trim();
+    if (!name) return ($("home-error").textContent = "ニックネームを入力してください");
+    $("home-error").textContent = "";
+    myName = name;
+    localStorage.setItem("iisen_name", myName);
+
+    const code = randomCode();
+    const roomRef = doc(db, "rooms", code);
+    await setDoc(roomRef, {
+      hostUid: myUid,
+      phase: "lobby",
+      round: 0,
+      theme: "all",
+      question: null,
+      aiComment: "",
+      createdAt: serverTimestamp()
+    });
+    await setDoc(doc(db, "rooms", code, "players", myUid), {
+      name: myName,
+      score: 0,
+      submitted: false,
+      joinedAt: serverTimestamp()
+    });
+    enterRoom(code);
+  }
+
+  async function joinRoom() {
+    const name = $("input-name").value.trim();
+    const code = $("input-room-code").value.trim();
+    if (!name) return ($("home-error").textContent = "ニックネームを入力してください");
+    if (!/^\d{4}$/.test(code)) return ($("home-error").textContent = "4桁のルームコードを入力してください");
+    $("home-error").textContent = "";
+    myName = name;
+    localStorage.setItem("iisen_name", myName);
+
+    const roomSnap = await getDoc(doc(db, "rooms", code));
+    if (!roomSnap.exists()) {
+      return ($("home-error").textContent = "そのルームコードは見つかりませんでした");
+    }
+    const pRef = doc(db, "rooms", code, "players", myUid);
+    const pSnap = await getDoc(pRef);
+    if (!pSnap.exists()) {
+      await setDoc(pRef, {
+        name: myName,
+        score: 0,
+        submitted: false,
+        joinedAt: serverTimestamp()
+      });
+    } else {
+      await updateDoc(pRef, { name: myName });
+    }
+    enterRoom(code);
+  }
+
+  function enterRoom(code) {
+    currentRoomId = code;
+    const url = new URL(window.location.href);
+    url.searchParams.set("room", code);
+    window.history.replaceState({}, "", url);
+
+    if (unsubRoom) unsubRoom();
+    if (unsubPlayers) unsubPlayers();
+
+    unsubRoom = onSnapshot(doc(db, "rooms", code), (snap) => {
+      if (!snap.exists()) return;
+      roomData = snap.data();
+      render();
+    });
+
+    unsubPlayers = onSnapshot(collection(db, "rooms", code, "players"), (snap) => {
+      playersList = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+      playersList.sort((a, b) => (a.joinedAt?.seconds || 0) - (b.joinedAt?.seconds || 0));
+      render();
+    });
+  }
+
+  function leaveRoom() {
+    if (unsubRoom) unsubRoom();
+    if (unsubPlayers) unsubPlayers();
+    currentRoomId = null;
+    roomData = null;
+    playersList = [];
+    mySubmittedValue = null;
+    mySubmittedRound = -1;
+    lastRevealedRoundProcessed = -1;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("room");
+    window.history.replaceState({}, "", url);
+    showView("home");
+  }
+
+  // 画面描画
+  function render() {
+    if (!roomData) return;
+    const isHost = roomData.hostUid === myUid;
+
+    if (roomData.phase === "lobby") {
+      showView("lobby");
+      $("lobby-room-code").textContent = currentRoomId;
+      $("lobby-player-count").textContent = playersList.length;
+      $("lobby-players").innerHTML = playersList.map(p =>
+        `<span class="chip">${p.uid === roomData.hostUid ? "👑 " : ""}${escapeHtml(p.name)}</span>`
+      ).join("");
+      $("host-lobby-panel").classList.toggle("hidden", !isHost);
+      $("guest-lobby-wait").classList.toggle("hidden", isHost);
+      return;
+    }
+
+    if (roomData.phase === "answering") {
+      showView("answering");
+      const q = roomData.question || { text: "読み込み中...", unit: "", category: "all" };
+      const catLabel = {
+        all: "お題", borderline: "感覚のボーダーライン", fermi: "フェルミ推定",
+        if: "もしも・未来予想", love: "恋愛・人間関係"
+      };
+      $("q-category").textContent = catLabel[q.category] || "お題";
+      $("q-round").textContent = roomData.round;
+      $("q-text").textContent = q.text;
+      $("q-unit").textContent = q.unit;
+      $("btn-skip-q").classList.toggle("hidden", !isHost);
+      $("btn-reveal").classList.toggle("hidden", !isHost);
+
+      const me = playersList.find(p => p.uid === myUid);
+      const isSubmitted = Boolean(me?.submitted);
+      $("answer-form").classList.toggle("hidden", isSubmitted);
+      $("answer-done").classList.toggle("hidden", !isSubmitted);
+      if (isSubmitted && mySubmittedRound === roomData.round) {
+        $("my-sent-val").textContent = mySubmittedValue;
+        $("my-sent-unit").textContent = q.unit;
+      }
+
+      const doneCount = playersList.filter(p => p.submitted).length;
+      $("submit-count").textContent = doneCount;
+      $("total-count").textContent = playersList.length;
+      $("answering-status").innerHTML = playersList.map(p =>
+        `<span class="chip ${p.submitted ? "done" : ""}">${p.submitted ? "✅" : "…"} ${escapeHtml(p.name)}</span>`
+      ).join("");
+      return;
+    }
+
+    if (roomData.phase === "revealed") {
+      showView("revealed");
+      $("rev-q-text").textContent = `第${roomData.round}問：${roomData.question?.text || ""}`;
+      $("rev-comment").textContent = roomData.aiComment || "集計中...";
+      $("btn-next-round").classList.toggle("hidden", !isHost);
+      $("guest-next-wait").classList.toggle("hidden", isHost);
+
+      const sortedScores = [...playersList].sort((a, b) => (b.score || 0) - (a.score || 0));
+      $("scoreboard").innerHTML = sortedScores.map((p, idx) =>
+        `<div class="result-item"><span>${idx + 1}. ${escapeHtml(p.name)}</span><strong>${p.score || 0} pt</strong></div>`
+      ).join("");
+
+      if (lastRevealedRoundProcessed !== roomData.round) {
+        lastRevealedRoundProcessed = roomData.round;
+        loadAndRenderReveal(isHost, roomData.round);
+      }
+    }
+  }
+
+  // 結果取得・中央値計算（JSで厳密に処理）
+  async function loadAndRenderReveal(isHost, roundNum) {
+    const ansSnap = await getDocs(collection(db, "rooms", currentRoomId, "answers"));
+    const playerMap = new Map(playersList.map(p => [p.uid, p]));
+    const entries = ansSnap.docs
+      .map(d => ({
+        uid: d.id,
+        name: playerMap.get(d.id)?.name || "不明",
+        value: Number(d.data().value)
+      }))
+      .filter(e => !Number.isNaN(e.value))
+      .sort((a, b) => a.value - b.value);
+
+    if (entries.length === 0) {
+      $("results-list").innerHTML = `<div style="text-align:center; color:var(--muted);">回答がありませんでした。</div>`;
+      return;
+    }
+
+    // 中央値：奇数なら真ん中、偶数なら真ん中の2人のうち大きい方＋同値もすべて中央値扱い
+    const n = entries.length;
+    const medianVal = entries[Math.floor(n / 2)].value;
+    const distinctVals = [...new Set(entries.map(e => e.value))];
+    const minVal = distinctVals[0];
+    const maxVal = distinctVals[distinctVals.length - 1];
+    const applyExtreme = distinctVals.length >= 3;
+
+    const unit = roomData.question?.unit || "";
+    $("results-list").innerHTML = entries.map(e => {
+      const isMed = e.value === medianVal;
+      const isExt = applyExtreme && (e.value === minVal || e.value === maxVal);
+      const cls = isMed ? "median" : (isExt ? "extreme" : "");
+      const tag = isMed
+        ? `🎯 中央値 (+100)`
+        : (isExt ? (e.value === maxVal ? `⬆ 最大 (-50)` : `⬇ 最小 (-50)`) : "");
+      return `
+        <div class="result-item ${cls}">
+          <div><strong>${escapeHtml(e.name)}</strong><span class="result-tag">${tag}</span></div>
+          <div class="result-val">${e.value}<span style="font-size:13px; margin-left:2px;">${escapeHtml(unit)}</span></div>
+        </div>
+      `;
+    }).join("");
+
+    // スコア更新とAIツッコミ保存はホストのみ1回だけ実行
+    if (isHost && !roomData.aiComment) {
+      const batch = writeBatch(db);
+      for (const e of entries) {
+        let delta = 0;
+        if (e.value === medianVal) delta += 100;
+        else if (applyExtreme && (e.value === minVal || e.value === maxVal)) delta -= 50;
+        if (delta !== 0) {
+          const curScore = playerMap.get(e.uid)?.score || 0;
+          batch.update(doc(db, "rooms", currentRoomId, "players", e.uid), { score: curScore + delta });
+        }
+      }
+      await batch.commit();
+
+      const comment = await generateHostComment(roomData.question, entries, [medianVal], minVal, maxVal, applyExtreme);
+      if (roomData.round === roundNum) {
+        await updateDoc(doc(db, "rooms", currentRoomId), { aiComment: comment });
+      }
+    }
+  }
+
+  // ラウンド開始
+  async function startNewRound() {
+    const theme = $("select-theme").value;
+    const keyInput = $("input-api-key").value.trim();
+    if (keyInput) localStorage.setItem("iisen_gemini_key", keyInput);
+    else localStorage.removeItem("iisen_gemini_key");
+
+    const nextRound = (roomData.round || 0) + 1;
+    const q = await generateQuestion(theme);
+
+    const batch = writeBatch(db);
+    for (const p of playersList) {
+      batch.update(doc(db, "rooms", currentRoomId, "players", p.uid), { submitted: false });
+    }
+    const ansSnap = await getDocs(collection(db, "rooms", currentRoomId, "answers"));
+    ansSnap.forEach(d => batch.delete(d.ref));
+    batch.update(doc(db, "rooms", currentRoomId), {
+      phase: "answering",
+      round: nextRound,
+      theme,
+      question: q,
+      aiComment: ""
+    });
+    await batch.commit();
+  }
+
+  // イベント紐付け
+  $("btn-create-room").addEventListener("click", createRoom);
+  $("btn-join-room").addEventListener("click", joinRoom);
+  $("btn-leave").addEventListener("click", leaveRoom);
+  $("btn-copy-link").addEventListener("click", async () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("room", currentRoomId);
+    await navigator.clipboard.writeText(url.toString());
+    $("btn-copy-link").textContent = "コピーしました！";
+    setTimeout(() => ($("btn-copy-link").textContent = "招待リンクをコピー"), 1800);
+  });
+  $("btn-start-game").addEventListener("click", async () => {
+    $("btn-start-game").disabled = true;
+    await startNewRound();
+    $("btn-start-game").disabled = false;
+  });
+  $("btn-skip-q").addEventListener("click", async () => {
+    const q = await generateQuestion(roomData.theme || "all");
+    await updateDoc(doc(db, "rooms", currentRoomId), { question: q });
+  });
+  $("btn-speak-q").addEventListener("click", () => speakText(roomData?.question?.text || ""));
+  $("btn-speak-comment").addEventListener("click", () => speakText(roomData?.aiComment || ""));
+  $("btn-submit-answer").addEventListener("click", async () => {
+    const raw = $("input-answer").value.trim();
+    if (raw === "" || Number.isNaN(Number(raw))) return alert("数値を入力してください");
+    const val = Number(raw);
+    await setDoc(doc(db, "rooms", currentRoomId, "answers", myUid), { value: val, updatedAt: serverTimestamp() });
+    await updateDoc(doc(db, "rooms", currentRoomId, "players", myUid), { submitted: true });
+    mySubmittedValue = val;
+    mySubmittedRound = roomData.round;
+  });
+  $("btn-edit-answer").addEventListener("click", async () => {
+    await updateDoc(doc(db, "rooms", currentRoomId, "players", myUid), { submitted: false });
+  });
+  $("btn-reveal").addEventListener("click", async () => {
+    await updateDoc(doc(db, "rooms", currentRoomId), { phase: "revealed" });
+  });
+  $("btn-next-round").addEventListener("click", async () => {
+    $("btn-next-round").disabled = true;
+    await startNewRound();
+    $("btn-next-round").disabled = false;
+  });
+
+  init();
+</script>
+</body>
+</html>
