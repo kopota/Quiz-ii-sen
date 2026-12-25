@@ -146,7 +146,7 @@
   <div id="view-home" class="card hidden">
     <h2>ニックネームを入力して参加</h2>
     <label for="input-name">ニックネーム</label>
-    <input type="text" id="input-name" placeholder="例：そえだ" maxlength="12" />
+    <input type="text" id="input-name" placeholder="例：そえた" maxlength="12" />
 
     <div class="mt-4">
       <button id="btn-create-room" class="btn btn-primary">新しく部屋をつくる（ホスト）</button>
@@ -628,68 +628,73 @@
 
   // 結果取得・中央値計算（JSで厳密に処理）
   async function loadAndRenderReveal(isHost, roundNum) {
-    const ansSnap = await getDocs(collection(db, "rooms", currentRoomId, "answers"));
-    const playerMap = new Map(playersList.map(p => [p.uid, p]));
-    const entries = ansSnap.docs
-      .map(d => ({
-        uid: d.id,
-        name: playerMap.get(d.id)?.name || "不明",
-        value: Number(d.data().value)
-      }))
-      .filter(e => !Number.isNaN(e.value))
-      .sort((a, b) => a.value - b.value);
+    try {
+      const ansSnap = await getDocs(collection(db, "rooms", currentRoomId, "answers"));
+      const playerMap = new Map(playersList.map(p => [p.uid, p]));
+      const entries = ansSnap.docs
+        .map(d => ({
+          uid: d.id,
+          name: playerMap.get(d.id)?.name || "不明",
+          value: Number(d.data().value)
+        }))
+        .filter(e => !Number.isNaN(e.value))
+        .sort((a, b) => a.value - b.value);
 
-    if (entries.length === 0) {
-      $("results-list").innerHTML = `<div style="text-align:center; color:var(--muted);">回答がありませんでした。</div>`;
-      return;
-    }
+      if (entries.length === 0) {
+        $("results-list").innerHTML = `<div style="text-align:center; color:var(--muted);">回答がありませんでした。</div>`;
+        return;
+      }
 
-    // 中央値：奇数なら真ん中、偶数なら真ん中の2人のうち大きい方＋同値もすべて中央値扱い
-    const n = entries.length;
-    const medianVal = entries[Math.floor(n / 2)].value;
-    const distinctVals = [...new Set(entries.map(e => e.value))];
-    const minVal = distinctVals[0];
-    const maxVal = distinctVals[distinctVals.length - 1];
-    const applyExtreme = distinctVals.length >= 3;
+      // 中央値：奇数なら真ん中、偶数なら真ん中の2人のうち大きい方＋同値もすべて中央値扱い
+      const n = entries.length;
+      const medianVal = entries[Math.floor(n / 2)].value;
+      const distinctVals = [...new Set(entries.map(e => e.value))];
+      const minVal = distinctVals[0];
+      const maxVal = distinctVals[distinctVals.length - 1];
+      const applyExtreme = distinctVals.length >= 3;
 
-    const unit = roomData.question?.unit || "";
-    $("results-list").innerHTML = entries.map(e => {
-      const isMed = e.value === medianVal;
-      const isExt = applyExtreme && (e.value === minVal || e.value === maxVal);
-      const cls = isMed ? "median" : (isExt ? "extreme" : "");
-      const tag = isMed
-        ? `🎯 中央値 (+100)`
-        : (isExt ? (e.value === maxVal ? `⬆ 最大 (-50)` : `⬇ 最小 (-50)`) : "");
-      return `
-        <div class="result-item ${cls}">
-          <div><strong>${escapeHtml(e.name)}</strong><span class="result-tag">${tag}</span></div>
-          <div class="result-val">${e.value}<span style="font-size:13px; margin-left:2px;">${escapeHtml(unit)}</span></div>
-        </div>
-      `;
-    }).join("");
+      const unit = roomData.question?.unit || "";
+      $("results-list").innerHTML = entries.map(e => {
+        const isMed = e.value === medianVal;
+        const isExt = applyExtreme && (e.value === minVal || e.value === maxVal);
+        const cls = isMed ? "median" : (isExt ? "extreme" : "");
+        const tag = isMed
+          ? `🎯 中央値 (+100)`
+          : (isExt ? (e.value === maxVal ? `⬆ 最大 (-50)` : `⬇ 最小 (-50)`) : "");
+        return `
+          <div class="result-item ${cls}">
+            <div><strong>${escapeHtml(e.name)}</strong><span class="result-tag">${tag}</span></div>
+            <div class="result-val">${e.value}<span style="font-size:13px; margin-left:2px;">${escapeHtml(unit)}</span></div>
+          </div>
+        `;
+      }).join("");
 
-    // スコア更新とAIツッコミ保存はホストのみ1回だけ実行
-    if (isHost && !roomData.aiComment) {
-      const batch = writeBatch(db);
-      for (const e of entries) {
-        let delta = 0;
-        if (e.value === medianVal) delta += 100;
-        else if (applyExtreme && (e.value === minVal || e.value === maxVal)) delta -= 50;
-        if (delta !== 0) {
-          const curScore = playerMap.get(e.uid)?.score || 0;
-          batch.update(doc(db, "rooms", currentRoomId, "players", e.uid), { score: curScore + delta });
+      // スコア更新とAIツッコミ保存はホストのみ1回だけ実行
+      if (isHost && !roomData.aiComment) {
+        const batch = writeBatch(db);
+        for (const e of entries) {
+          let delta = 0;
+          if (e.value === medianVal) delta += 100;
+          else if (applyExtreme && (e.value === minVal || e.value === maxVal)) delta -= 50;
+          if (delta !== 0) {
+            const curScore = playerMap.get(e.uid)?.score || 0;
+            batch.update(doc(db, "rooms", currentRoomId, "players", e.uid), { score: curScore + delta });
+          }
+        }
+        await batch.commit();
+
+        const comment = await generateHostComment(roomData.question, entries, [medianVal], minVal, maxVal, applyExtreme);
+        if (roomData.round === roundNum) {
+          await updateDoc(doc(db, "rooms", currentRoomId), { aiComment: comment });
         }
       }
-      await batch.commit();
-
-      const comment = await generateHostComment(roomData.question, entries, [medianVal], minVal, maxVal, applyExtreme);
-      if (roomData.round === roundNum) {
-        await updateDoc(doc(db, "rooms", currentRoomId), { aiComment: comment });
-      }
+    } catch (e) {
+      console.error("Reveal error:", e);
+      $("results-list").innerHTML = `<div class="error-msg">結果取得エラー: ${escapeHtml(e.message)}</div>`;
     }
   }
 
-  // ラウンド開始
+  // ラウンド開始（ロビー時はanswers読み取りを行わず、revealed時のみ削除）
   async function startNewRound() {
     const theme = $("select-theme").value;
     const keyInput = $("input-api-key").value.trim();
@@ -703,8 +708,10 @@
     for (const p of playersList) {
       batch.update(doc(db, "rooms", currentRoomId, "players", p.uid), { submitted: false });
     }
-    const ansSnap = await getDocs(collection(db, "rooms", currentRoomId, "answers"));
-    ansSnap.forEach(d => batch.delete(d.ref));
+    if (roomData.phase === "revealed") {
+      const ansSnap = await getDocs(collection(db, "rooms", currentRoomId, "answers"));
+      ansSnap.forEach(d => batch.delete(d.ref));
+    }
     batch.update(doc(db, "rooms", currentRoomId), {
       phase: "answering",
       round: nextRound,
@@ -728,8 +735,14 @@
   });
   $("btn-start-game").addEventListener("click", async () => {
     $("btn-start-game").disabled = true;
-    await startNewRound();
-    $("btn-start-game").disabled = false;
+    try {
+      await startNewRound();
+    } catch (e) {
+      console.error(e);
+      alert("ゲーム開始エラー: " + e.message);
+    } finally {
+      $("btn-start-game").disabled = false;
+    }
   });
   $("btn-skip-q").addEventListener("click", async () => {
     const q = await generateQuestion(roomData.theme || "all");
@@ -741,10 +754,15 @@
     const raw = $("input-answer").value.trim();
     if (raw === "" || Number.isNaN(Number(raw))) return alert("数値を入力してください");
     const val = Number(raw);
-    await setDoc(doc(db, "rooms", currentRoomId, "answers", myUid), { value: val, updatedAt: serverTimestamp() });
-    await updateDoc(doc(db, "rooms", currentRoomId, "players", myUid), { submitted: true });
-    mySubmittedValue = val;
-    mySubmittedRound = roomData.round;
+    try {
+      await setDoc(doc(db, "rooms", currentRoomId, "answers", myUid), { value: val, updatedAt: serverTimestamp() });
+      await updateDoc(doc(db, "rooms", currentRoomId, "players", myUid), { submitted: true });
+      mySubmittedValue = val;
+      mySubmittedRound = roomData.round;
+    } catch (e) {
+      console.error(e);
+      alert("送信エラー: " + e.message);
+    }
   });
   $("btn-edit-answer").addEventListener("click", async () => {
     await updateDoc(doc(db, "rooms", currentRoomId, "players", myUid), { submitted: false });
@@ -754,8 +772,14 @@
   });
   $("btn-next-round").addEventListener("click", async () => {
     $("btn-next-round").disabled = true;
-    await startNewRound();
-    $("btn-next-round").disabled = false;
+    try {
+      await startNewRound();
+    } catch (e) {
+      console.error(e);
+      alert("次の問題エラー: " + e.message);
+    } finally {
+      $("btn-next-round").disabled = false;
+    }
   });
 
   init();
