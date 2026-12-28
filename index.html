@@ -6,213 +6,326 @@
   <title>いいセン！オンライン対戦</title>
   <style>
     :root {
-      --bg: #fff8eb;
+      --bg: #f3f4f6;
       --card: #ffffff;
-      --primary: #ff5e2b;
-      --primary-dark: #d94316;
-      --accent: #0ea5e9;
-      --ok: #16a34a;
-      --bad: #dc2626;
+      --dark: #1e2433;
+      --dark-sub: #9ca3af;
+      --gold: #fbbf24;
+      --primary: #e91e63;
+      --primary-dark: #c2185b;
+      --line: #06c755;
+      --line-dark: #05a847;
+      --invite-bg: #fffbeb;
+      --invite-border: #fcd34d;
       --text: #1f2937;
       --muted: #6b7280;
-      --border: #f3e5cc;
-      --radius: 18px;
+      --border: #e5e7eb;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --radius: 16px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
       background-color: var(--bg);
-      background-image: radial-gradient(#f0dcc0 1px, transparent 1px);
-      background-size: 20px 20px;
       color: var(--text);
       min-height: 100dvh;
     }
-    header {
-      background: #fff;
-      border-bottom: 2px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 10;
+    .container { max-width: 480px; margin: 0 auto; padding: 12px 14px 32px; }
+    .page-subtitle {
+      text-align: center; font-size: 13px; color: var(--muted);
+      line-height: 1.5; margin: 4px 0 12px; font-weight: 500;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
-    .brand-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: var(--primary); color: #fff;
-      display: grid; place-items: center; font-size: 18px;
-    }
-    .container { max-width: 540px; margin: 0 auto; padding: 16px; }
     .card {
       background: var(--card);
-      border: 2px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
       margin-bottom: 14px;
     }
     .hidden { display: none !important; }
-    h2 { margin: 0 0 12px; font-size: 20px; }
-    h3 { margin: 0 0 10px; font-size: 15px; color: var(--muted); }
-    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--muted); }
-    input[type="text"], input[type="number"], input[type="password"], select {
-      width: 100%; padding: 14px; font-size: 16px;
-      border: 2px solid #e5e7eb; border-radius: 12px;
-      outline: none; background: #fff;
+
+    /* ダークルームヘッダー */
+    .room-bar {
+      background: var(--dark);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(30,36,51,0.18);
     }
-    input:focus, select:focus { border-color: var(--primary); }
+    .room-bar-title { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; }
+    .room-bar-code { color: var(--gold); font-variant-numeric: tabular-nums; margin-left: 2px; }
+    .room-bar-status { font-size: 12px; color: var(--dark-sub); margin-top: 2px; font-weight: 600; }
+    .btn-refresh-dark {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-refresh-dark:active { transform: scale(0.96); }
+    .btn-refresh-dark:disabled { opacity: 0.5; }
+
+    /* 招待カード（QR + URL + コピー + LINE） */
+    .invite-card {
+      background: var(--invite-bg);
+      border: 2px dashed var(--invite-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .invite-heading {
+      font-size: 14px; font-weight: 800; color: #92400e;
+      margin: 0 0 12px; display: flex; align-items: center; gap: 6px;
+    }
+    .invite-grid {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .qr-wrap {
+      background: #fff;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .qr-wrap img { width: 112px; height: 112px; display: block; }
+    .qr-caption { font-size: 10px; color: var(--muted); margin-top: 6px; font-weight: 700; }
+    .invite-right {
+      flex: 1; min-width: 0;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .invite-url-box {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+      line-height: 1.4;
+    }
+
+    /* ボタン共通 */
     .btn {
-      width: 100%; border: none; border-radius: 14px;
-      padding: 15px; font-size: 16px; font-weight: 800;
+      width: 100%; border: none; border-radius: 12px;
+      padding: 14px; font-size: 15px; font-weight: 800;
       cursor: pointer; transition: transform 0.08s;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 0 var(--primary-dark); }
-    .btn-sub { background: #f3f4f6; color: var(--text); }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-sm { padding: 9px 12px; font-size: 13px; width: auto; border-radius: 10px; }
+    .btn-primary {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 3px 0 var(--primary-dark);
+    }
+    .btn-outline {
+      background: #fff; color: var(--text);
+      border: 1.5px solid #d1d5db;
+    }
+    .btn-line {
+      background: var(--line); color: #fff;
+      box-shadow: 0 2px 0 var(--line-dark);
+    }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-sm { padding: 10px 12px; font-size: 13px; border-radius: 10px; }
+
+    /* 見出し・フォーム */
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    .section-title { font-size: 16px; font-weight: 800; margin: 0 0 12px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #374151; }
+    input[type="text"], input[type="number"], input[type="password"], select {
+      width: 100%; padding: 13px 14px; font-size: 15px;
+      border: 1.5px solid #d1d5db; border-radius: 12px;
+      outline: none; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus { border-color: var(--primary); }
     .row { display: flex; gap: 10px; align-items: center; }
     .mt-2 { margin-top: 8px; }
     .mt-3 { margin-top: 12px; }
     .mt-4 { margin-top: 16px; }
-    .room-code {
-      font-size: 38px; font-weight: 900; letter-spacing: 6px;
-      text-align: center; color: var(--primary);
-      background: #fff3ed; border: 2px dashed var(--primary);
-      border-radius: 14px; padding: 12px; margin: 8px 0 12px;
+
+    /* 参加メンバーリスト */
+    .member-list { display: flex; flex-direction: column; gap: 8px; }
+    .member-item {
+      display: flex; align-items: center; justify-content: space-between;
+      border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px 12px;
+      background: #fafafa;
     }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      background: #f3f4f6; color: var(--text); display: inline-flex; align-items: center; gap: 6px;
+    .member-left { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+    .member-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
+    .badge-master {
+      background: #fef3c7; color: #b45309;
+      font-size: 11px; font-weight: 800;
+      padding: 3px 9px; border-radius: 999px;
     }
-    .chip.done { background: #dcfce7; color: #166534; }
+    .badge-done {
+      background: #dcfce7; color: #166534;
+      font-size: 11px; font-weight: 800;
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .badge-wait {
+      background: #f3f4f6; color: var(--muted);
+      font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px;
+    }
+
+    /* 問題・回答・結果 */
     .question-box {
-      background: #fff8eb; border: 2px solid #fde68a; border-radius: 14px;
-      padding: 18px; font-size: 20px; font-weight: 800; line-height: 1.5; text-align: center;
+      background: #fffbeb; border: 2px solid #fde68a; border-radius: 14px;
+      padding: 18px; font-size: 19px; font-weight: 800; line-height: 1.5; text-align: center;
     }
-    .badge {
+    .badge-cat {
       display: inline-block; font-size: 11px; font-weight: 800;
-      padding: 3px 8px; border-radius: 999px; margin-bottom: 8px;
-      background: #fde68a; color: #92400e;
+      padding: 3px 9px; border-radius: 999px;
+      background: #fce7f3; color: #be185d;
     }
     .unit-row { display: flex; align-items: center; gap: 8px; }
-    .unit-label { font-size: 18px; font-weight: 800; white-space: nowrap; }
+    .unit-label { font-size: 17px; font-weight: 800; white-space: nowrap; }
     .result-item {
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px 14px; border-radius: 12px; background: #f9fafb;
-      margin-bottom: 8px; border: 2px solid transparent;
+      margin-bottom: 8px; border: 1.5px solid #e5e7eb;
     }
     .result-item.median { background: #dcfce7; border-color: #22c55e; }
     .result-item.extreme { background: #fee2e2; border-color: #ef4444; }
-    .result-val { font-size: 22px; font-weight: 900; }
+    .result-val { font-size: 21px; font-weight: 900; }
     .result-tag { font-size: 11px; font-weight: 800; margin-left: 6px; }
     .comment-box {
-      background: #eff6ff; border: 2px solid #bfdbfe; border-radius: 14px;
-      padding: 14px; font-size: 15px; line-height: 1.6;
+      background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 12px;
+      padding: 14px; font-size: 14px; line-height: 1.6;
     }
     .spinner {
-      width: 44px; height: 44px; border: 5px solid #fde68a; border-top-color: var(--primary);
-      border-radius: 50%; animation: spin 0.9s linear infinite; margin: 20px auto;
+      width: 40px; height: 40px; border: 4px solid #e5e7eb; border-top-color: var(--primary);
+      border-radius: 50%; animation: spin 0.9s linear infinite; margin: 18px auto;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .error-msg { color: var(--bad); font-size: 13px; font-weight: 700; margin-top: 8px; text-align: center; }
-    details summary { font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    details summary { font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <div class="brand-icon">🎯</div>
-    <div>いいセン！オンライン対戦</div>
-  </div>
-  <button id="btn-leave" class="btn btn-sub btn-sm hidden">退出</button>
-</header>
-
 <div class="container">
+  <div id="page-subtitle" class="page-subtitle">
+    みんなの数字の「真ん中（中央値）」を狙うオンラインパーティーゲーム
+  </div>
+
   <!-- 接続中画面 -->
   <div id="view-loading" class="card" style="text-align:center;">
     <div class="spinner"></div>
-    <div id="loading-text" style="font-weight:700;">サーバーに接続しています...</div>
+    <div id="loading-text" style="font-weight:700; font-size:14px;">サーバーに接続しています...</div>
   </div>
 
   <!-- ホーム画面 -->
   <div id="view-home" class="card hidden">
-    <h2>ニックネームを入力して参加</h2>
+    <h2 style="text-align:center;">🎯 いいセン！オンライン対戦</h2>
     <label for="input-name">ニックネーム</label>
     <input type="text" id="input-name" placeholder="例：そえた" maxlength="12" />
 
     <div class="mt-4">
-      <button id="btn-create-room" class="btn btn-primary">新しく部屋をつくる（ホスト）</button>
+      <button id="btn-create-room" class="btn btn-primary">新しく部屋をつくる（マスター）</button>
     </div>
 
-    <hr style="border:none; border-top:2px dashed var(--border); margin:20px 0;" />
+    <hr style="border:none; border-top:1px dashed var(--border); margin:20px 0;" />
 
     <label for="input-room-code">4桁のルームコードで入室</label>
     <div class="row">
-      <input type="text" id="input-room-code" placeholder="1234" inputmode="numeric" maxlength="4" style="letter-spacing:4px; text-align:center; font-weight:800;" />
-      <button id="btn-join-room" class="btn btn-accent" style="width:140px; flex-shrink:0;">入室</button>
+      <input type="text" id="input-room-code" placeholder="7156" inputmode="numeric" maxlength="4" style="letter-spacing:4px; text-align:center; font-weight:800;" />
+      <button id="btn-join-room" class="btn btn-dark" style="width:120px; flex-shrink:0;">入室</button>
     </div>
     <div id="home-error" class="error-msg"></div>
   </div>
 
+  <!-- 共通：ダークルームヘッダーバー（ロビー・回答中・結果発表） -->
+  <div id="room-header" class="room-bar hidden">
+    <div>
+      <div class="room-bar-title">ルーム：<span id="bar-room-code" class="room-bar-code">----</span></div>
+      <div id="bar-room-status" class="room-bar-status">ロビー待機中</div>
+    </div>
+    <button id="btn-refresh" class="btn-refresh-dark">↻ 更新</button>
+  </div>
+
   <!-- ロビー画面 -->
   <div id="view-lobby" class="hidden">
-    <div class="card">
-      <div style="text-align:center; font-size:13px; font-weight:700; color:var(--muted);">ルームコード</div>
-      <div id="lobby-room-code" class="room-code">----</div>
-      <button id="btn-copy-link" class="btn btn-sub">招待リンクをコピー</button>
-    </div>
-
-    <div class="card">
-      <h3>参加者（<span id="lobby-player-count">0</span>人）</h3>
-      <div id="lobby-players" class="chips"></div>
-    </div>
-
-    <div id="host-lobby-panel" class="card hidden">
-      <h3>ホスト設定</h3>
-      <label for="select-theme">出題ジャンル</label>
-      <select id="select-theme">
-        <option value="all">バランスよくおまかせ</option>
-        <option value="borderline">感覚のボーダーライン系</option>
-        <option value="fermi">フェルミ推定系</option>
-        <option value="if">もしも・未来予想系</option>
-        <option value="love">恋愛・人間関係系</option>
-      </select>
-
-      <details class="mt-3">
-        <summary>AI司会者の設定（任意・Gemini APIキー）</summary>
-        <div class="mt-2">
-          <input type="password" id="input-api-key" placeholder="AIza...（空欄でも内蔵問題で遊べます）" />
-          <div style="font-size:11px; color:var(--muted); margin-top:4px;">※この端末のみに保存され、他の参加者には送信されません。</div>
+    <!-- 友達を招待カード -->
+    <div class="invite-card">
+      <div class="invite-heading">🔗 友達を招待（QRコード・URL）</div>
+      <div class="invite-grid">
+        <div class="qr-wrap">
+          <img id="lobby-qr-img" src="" alt="招待QRコード" />
+          <div class="qr-caption">スマホで読み取り</div>
         </div>
-      </details>
-
-      <button id="btn-start-game" class="btn btn-primary mt-4">ゲームスタート！</button>
+        <div class="invite-right">
+          <div id="lobby-invite-url" class="invite-url-box"></div>
+          <button id="btn-copy-link" class="btn btn-outline btn-sm">🔗 URLをコピー</button>
+          <a id="btn-share-line" class="btn btn-line btn-sm" target="_blank" rel="noopener">💬 LINE・SNSで送る</a>
+        </div>
+      </div>
     </div>
 
-    <div id="guest-lobby-wait" class="card hidden" style="text-align:center; font-weight:700; color:var(--muted);">
-      ホストがゲームを開始するのを待っています...
+    <!-- 参加メンバー & 設定カード -->
+    <div class="card">
+      <div class="section-title">参加メンバー（<span id="lobby-player-count">0</span>人）</div>
+      <div id="lobby-players" class="member-list"></div>
+
+      <div id="host-lobby-panel" class="hidden mt-4">
+        <label for="select-theme">お題ジャンル（おまかせ可）</label>
+        <select id="select-theme">
+          <option value="all">おまかせ（全ジャンルからランダム）</option>
+          <option value="borderline">感覚のボーダーライン系</option>
+          <option value="fermi">フェルミ推定系</option>
+          <option value="if">もしも・未来予想系</option>
+          <option value="love">恋愛・人間関係系</option>
+        </select>
+
+        <details class="mt-3">
+          <summary>AI司会者の設定（任意・Gemini APIキー）</summary>
+          <div class="mt-2">
+            <input type="password" id="input-api-key" placeholder="AIza...（空欄でも内蔵問題で遊べます）" />
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">※この端末のみに保存され、他の参加者には送信されません。</div>
+          </div>
+        </details>
+
+        <button id="btn-start-game" class="btn btn-primary mt-4">ゲームスタート！（3人以上推奨）</button>
+      </div>
+
+      <div id="guest-lobby-wait" class="hidden mt-4" style="text-align:center; font-size:13px; font-weight:700; color:var(--muted);">
+        マスターがゲームを開始するのを待っています...
+      </div>
+
+      <button id="btn-leave-lobby" class="btn btn-outline mt-3">退出する</button>
     </div>
   </div>
 
   <!-- 回答中画面 -->
   <div id="view-answering" class="hidden">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span class="badge" id="q-category">お題</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="badge-cat" id="q-category">お題</span>
         <span style="font-size:13px; font-weight:800; color:var(--muted);">第 <span id="q-round">1</span> 問</span>
       </div>
       <div id="q-text" class="question-box">読み込み中...</div>
       <div class="row mt-3">
-        <button id="btn-speak-q" class="btn btn-sub btn-sm" style="flex:1;">🔊 読み上げ</button>
-        <button id="btn-skip-q" class="btn btn-sub btn-sm hidden" style="flex:1;">🔄 問題を変える</button>
+        <button id="btn-speak-q" class="btn btn-outline btn-sm" style="flex:1;">🔊 読み上げ</button>
+        <button id="btn-skip-q" class="btn btn-outline btn-sm hidden" style="flex:1;">🔄 問題を変える</button>
       </div>
     </div>
 
@@ -230,14 +343,15 @@
         <div style="font-size:14px; color:var(--muted); margin-top:4px;">
           あなたの回答：<strong id="my-sent-val"></strong> <span id="my-sent-unit"></span>
         </div>
-        <button id="btn-edit-answer" class="btn btn-sub btn-sm mt-3" style="margin:12px auto 0;">答えを書き直す</button>
+        <button id="btn-edit-answer" class="btn btn-outline btn-sm mt-3" style="width:auto; margin:12px auto 0;">答えを書き直す</button>
       </div>
     </div>
 
     <div class="card">
-      <h3>提出状況（<span id="submit-count">0</span> / <span id="total-count">0</span>）</h3>
-      <div id="answering-status" class="chips"></div>
-      <button id="btn-reveal" class="btn btn-accent mt-4 hidden">一斉オープン！</button>
+      <div class="section-title">提出状況（<span id="submit-count">0</span> / <span id="total-count">0</span>）</div>
+      <div id="answering-status" class="member-list"></div>
+      <button id="btn-reveal" class="btn btn-primary mt-4 hidden">一斉オープン！</button>
+      <button id="btn-leave-answering" class="btn btn-outline mt-3">退出する</button>
     </div>
   </div>
 
@@ -250,20 +364,21 @@
     </div>
 
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <span style="font-size:13px; font-weight:800; color:#1d4ed8;">🎤 AI司会者のツッコミ</span>
-        <button id="btn-speak-comment" class="btn btn-sub btn-sm">🔊 読む</button>
+        <button id="btn-speak-comment" class="btn btn-outline btn-sm" style="width:auto; padding:6px 10px;">🔊 読む</button>
       </div>
       <div id="rev-comment" class="comment-box">集計中...</div>
     </div>
 
     <div class="card">
-      <h3>現在のスコア</h3>
+      <div class="section-title">現在のスコア</div>
       <div id="scoreboard"></div>
       <button id="btn-next-round" class="btn btn-primary mt-4 hidden">次の問題へ！</button>
       <div id="guest-next-wait" class="hidden" style="text-align:center; font-size:13px; color:var(--muted); margin-top:12px;">
-        ホストが次の問題へ進むのを待っています...
+        マスターが次の問題へ進むのを待っています...
       </div>
+      <button id="btn-leave-revealed" class="btn btn-outline mt-3">退出する</button>
     </div>
   </div>
 </div>
@@ -285,7 +400,7 @@
     appId: "1:1032003567250:web:52d6344fafe82756fcb04b"
   };
 
-  // 内蔵フォールバック問題集（APIキー未設定・エラー時でも動作）
+  // 内蔵フォールバック問題集（外部JSONが無い・読み込み失敗時用）
   const FALLBACK_QUESTIONS = [
     { category: "borderline", text: "「老舗」と呼べるのは、創業何年以上のお店？", unit: "年" },
     { category: "borderline", text: "「きれい好き」とは、1週間に何回掃除する人？", unit: "回" },
@@ -305,7 +420,11 @@
     { category: "love", text: "連絡が返ってこなくて「ちょっと心配になる」のは何時間後？", unit: "時間" }
   ];
 
-  // 状態管理
+  const PLAYER_COLORS = [
+    "#e91e63", "#0ea5e9", "#16a34a", "#f59e0b",
+    "#8b5cf6", "#ef4444", "#06b6d4", "#f97316"
+  ];
+
   let app, auth, db;
   let myUid = null;
   let myName = localStorage.getItem("iisen_name") || "";
@@ -318,14 +437,24 @@
   let mySubmittedRound = -1;
   let lastRevealedRoundProcessed = -1;
   let usedQuestionTexts = new Set();
+  let questionPool = [...FALLBACK_QUESTIONS];
 
-  // DOMヘルパー
   const $ = (id) => document.getElementById(id);
+
   function showView(name) {
     ["loading", "home", "lobby", "answering", "revealed"].forEach(v => {
       $("view-" + v).classList.toggle("hidden", v !== name);
     });
-    $("btn-leave").classList.toggle("hidden", name === "loading" || name === "home");
+    const inRoom = (name === "lobby" || name === "answering" || name === "revealed");
+    $("room-header").classList.toggle("hidden", !inRoom);
+  }
+
+  function buildJoinUrl(code) {
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("room", code);
+    return url.toString();
   }
 
   function speakText(text) {
@@ -343,7 +472,22 @@
     }[s]));
   }
 
-  // Gemini API（任意）または内蔵問題
+  // 外部お題ファイル（questions_1.json / questions_2.json / questions.json）があれば自動読み込み
+  async function loadExternalQuestions() {
+    const files = ["./questions_1.json", "./questions_2.json", "./questions.json"];
+    const merged = [];
+    for (const file of files) {
+      try {
+        const res = await fetch(file, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) merged.push(...data);
+        }
+      } catch (_) {}
+    }
+    if (merged.length > 0) questionPool = merged;
+  }
+
   async function generateQuestion(theme) {
     const apiKey = localStorage.getItem("iisen_gemini_key") || "";
     const categoryNames = {
@@ -387,10 +531,8 @@
       }
     }
 
-    let pool = theme === "all"
-      ? FALLBACK_QUESTIONS
-      : FALLBACK_QUESTIONS.filter(q => q.category === theme);
-    if (pool.length === 0) pool = FALLBACK_QUESTIONS;
+    let pool = theme === "all" ? questionPool : questionPool.filter(q => q.category === theme);
+    if (pool.length === 0) pool = questionPool;
     let unused = pool.filter(q => !usedQuestionTexts.has(q.text));
     if (unused.length === 0) {
       usedQuestionTexts.clear();
@@ -437,8 +579,8 @@
     return `お見事！${medNames}さんがピッタリ中央値（${medianVals[0]}${question.unit}）です！一方で ${minNames}さん（${minVal}）と ${maxNames}さん（${maxVal}）の感覚の振り切り具合がいい味出してますね！`;
   }
 
-  // Firebase初期化
   async function init() {
+    loadExternalQuestions();
     try {
       app = initializeApp(firebaseConfig);
       auth = getAuth(app);
@@ -450,9 +592,14 @@
       $("input-api-key").value = localStorage.getItem("iisen_gemini_key") || "";
 
       const params = new URLSearchParams(window.location.search);
-      const r = params.get("room");
-      if (r && /^\d{4}$/.test(r)) {
-        $("input-room-code").value = r;
+      const roomParam = params.get("room");
+      if (roomParam && /^\d{4}$/.test(roomParam)) {
+        $("input-room-code").value = roomParam;
+        const pSnap = await getDoc(doc(db, "rooms", roomParam, "players", myUid));
+        if (pSnap.exists()) {
+          enterRoom(roomParam);
+          return;
+        }
       }
       showView("home");
     } catch (e) {
@@ -461,21 +608,42 @@
     }
   }
 
-  // ルーム作成・参加
+  async function refreshCurrentRoom() {
+    if (!currentRoomId) return;
+    const btn = $("btn-refresh");
+    btn.disabled = true;
+    btn.textContent = "更新中...";
+    try {
+      const [rSnap, pSnap] = await Promise.all([
+        getDoc(doc(db, "rooms", currentRoomId)),
+        getDocs(collection(db, "rooms", currentRoomId, "players"))
+      ]);
+      if (rSnap.exists()) roomData = rSnap.data();
+      playersList = pSnap.docs.map(d => ({ uid: d.id, ...d.data() }));
+      playersList.sort((a, b) => (a.joinedAt?.seconds || 0) - (b.joinedAt?.seconds || 0));
+      lastRevealedRoundProcessed = -1;
+      render();
+    } catch (e) {
+      console.error("Refresh error:", e);
+      alert("更新エラー: " + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "↻ 更新";
+    }
+  }
+
   function randomCode() {
     return String(Math.floor(1000 + Math.random() * 9000));
   }
 
   async function createRoom() {
-    const name = $("input-name").value.trim();
-    if (!name) return ($("home-error").textContent = "ニックネームを入力してください");
+    const name = $("input-name").value.trim() || "そえた";
     $("home-error").textContent = "";
     myName = name;
     localStorage.setItem("iisen_name", myName);
 
     const code = randomCode();
-    const roomRef = doc(db, "rooms", code);
-    await setDoc(roomRef, {
+    await setDoc(doc(db, "rooms", code), {
       hostUid: myUid,
       phase: "lobby",
       round: 0,
@@ -558,18 +726,37 @@
     showView("home");
   }
 
-  // 画面描画
   function render() {
     if (!roomData) return;
     const isHost = roomData.hostUid === myUid;
+    $("bar-room-code").textContent = currentRoomId;
 
     if (roomData.phase === "lobby") {
       showView("lobby");
-      $("lobby-room-code").textContent = currentRoomId;
+      $("bar-room-status").textContent = "ロビー待機中";
+
+      const joinUrl = buildJoinUrl(currentRoomId);
+      $("lobby-invite-url").textContent = joinUrl;
+      $("lobby-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(joinUrl)}`;
+      const shareText = `「いいセン！オンライン対戦」で遊ぼう！\nルームコード：${currentRoomId}\n${joinUrl}`;
+      $("btn-share-line").href = `https://line.me/R/share?text=${encodeURIComponent(shareText)}`;
+
       $("lobby-player-count").textContent = playersList.length;
-      $("lobby-players").innerHTML = playersList.map(p =>
-        `<span class="chip">${p.uid === roomData.hostUid ? "👑 " : ""}${escapeHtml(p.name)}</span>`
-      ).join("");
+      $("lobby-players").innerHTML = playersList.map((p, idx) => {
+        const color = PLAYER_COLORS[idx % PLAYER_COLORS.length];
+        const meLabel = p.uid === myUid ? "（あなた）" : "";
+        const badge = p.uid === roomData.hostUid ? `<span class="badge-master">マスター</span>` : "";
+        return `
+          <div class="member-item">
+            <div class="member-left">
+              <span class="member-dot" style="background:${color};"></span>
+              <span>${escapeHtml(p.name)}${meLabel}</span>
+            </div>
+            ${badge}
+          </div>
+        `;
+      }).join("");
+
       $("host-lobby-panel").classList.toggle("hidden", !isHost);
       $("guest-lobby-wait").classList.toggle("hidden", isHost);
       return;
@@ -577,6 +764,8 @@
 
     if (roomData.phase === "answering") {
       showView("answering");
+      $("bar-room-status").textContent = `第${roomData.round}問・回答中`;
+
       const q = roomData.question || { text: "読み込み中...", unit: "", category: "all" };
       const catLabel = {
         all: "お題", borderline: "感覚のボーダーライン", fermi: "フェルミ推定",
@@ -601,14 +790,27 @@
       const doneCount = playersList.filter(p => p.submitted).length;
       $("submit-count").textContent = doneCount;
       $("total-count").textContent = playersList.length;
-      $("answering-status").innerHTML = playersList.map(p =>
-        `<span class="chip ${p.submitted ? "done" : ""}">${p.submitted ? "✅" : "…"} ${escapeHtml(p.name)}</span>`
-      ).join("");
+      $("answering-status").innerHTML = playersList.map((p, idx) => {
+        const color = PLAYER_COLORS[idx % PLAYER_COLORS.length];
+        const statusBadge = p.submitted
+          ? `<span class="badge-done">送信済</span>`
+          : `<span class="badge-wait">入力中</span>`;
+        return `
+          <div class="member-item">
+            <div class="member-left">
+              <span class="member-dot" style="background:${color};"></span>
+              <span>${escapeHtml(p.name)}${p.uid === myUid ? "（あなた）" : ""}</span>
+            </div>
+            ${statusBadge}
+          </div>
+        `;
+      }).join("");
       return;
     }
 
     if (roomData.phase === "revealed") {
       showView("revealed");
+      $("bar-room-status").textContent = `第${roomData.round}問・結果発表`;
       $("rev-q-text").textContent = `第${roomData.round}問：${roomData.question?.text || ""}`;
       $("rev-comment").textContent = roomData.aiComment || "集計中...";
       $("btn-next-round").classList.toggle("hidden", !isHost);
@@ -626,7 +828,6 @@
     }
   }
 
-  // 結果取得・中央値計算（JSで厳密に処理）
   async function loadAndRenderReveal(isHost, roundNum) {
     try {
       const ansSnap = await getDocs(collection(db, "rooms", currentRoomId, "answers"));
@@ -645,7 +846,6 @@
         return;
       }
 
-      // 中央値：奇数なら真ん中、偶数なら真ん中の2人のうち大きい方＋同値もすべて中央値扱い
       const n = entries.length;
       const medianVal = entries[Math.floor(n / 2)].value;
       const distinctVals = [...new Set(entries.map(e => e.value))];
@@ -669,7 +869,6 @@
         `;
       }).join("");
 
-      // スコア更新とAIツッコミ保存はホストのみ1回だけ実行
       if (isHost && !roomData.aiComment) {
         const batch = writeBatch(db);
         for (const e of entries) {
@@ -694,7 +893,6 @@
     }
   }
 
-  // ラウンド開始（ロビー時はanswers読み取りを行わず、revealed時のみ削除）
   async function startNewRound() {
     const theme = $("select-theme").value;
     const keyInput = $("input-api-key").value.trim();
@@ -723,15 +921,16 @@
   }
 
   // イベント紐付け
+  $("btn-refresh").addEventListener("click", refreshCurrentRoom);
   $("btn-create-room").addEventListener("click", createRoom);
   $("btn-join-room").addEventListener("click", joinRoom);
-  $("btn-leave").addEventListener("click", leaveRoom);
+  $("btn-leave-lobby").addEventListener("click", leaveRoom);
+  $("btn-leave-answering").addEventListener("click", leaveRoom);
+  $("btn-leave-revealed").addEventListener("click", leaveRoom);
   $("btn-copy-link").addEventListener("click", async () => {
-    const url = new URL(window.location.href);
-    url.searchParams.set("room", currentRoomId);
-    await navigator.clipboard.writeText(url.toString());
-    $("btn-copy-link").textContent = "コピーしました！";
-    setTimeout(() => ($("btn-copy-link").textContent = "招待リンクをコピー"), 1800);
+    await navigator.clipboard.writeText(buildJoinUrl(currentRoomId));
+    $("btn-copy-link").textContent = "✅ コピーしました！";
+    setTimeout(() => ($("btn-copy-link").textContent = "🔗 URLをコピー"), 1800);
   });
   $("btn-start-game").addEventListener("click", async () => {
     $("btn-start-game").disabled = true;
