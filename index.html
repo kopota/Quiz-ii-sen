@@ -241,7 +241,9 @@
     <input type="text" id="input-name" placeholder="例：そえた" maxlength="12" />
 
     <div class="mt-4">
-      <button id="btn-create-room" class="btn btn-primary">新しく部屋をつくる（マスター）</button>
+      <label for="input-master-pass">マスター用パスワード</label>
+      <input type="password" id="input-master-pass" placeholder="パスワードを入力" autocomplete="off" />
+      <button id="btn-create-room" class="btn btn-primary mt-2">新しく部屋をつくる（マスター）</button>
     </div>
 
     <hr style="border:none; border-top:1px dashed var(--border); margin:20px 0;" />
@@ -390,6 +392,8 @@
     getFirestore, doc, setDoc, getDoc, updateDoc, collection,
     onSnapshot, getDocs, writeBatch, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const MASTER_PASSWORD = "soeta";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCvBKFwYfP-xG_HO3pT3xBvFfqswfu2qiM",
@@ -637,6 +641,11 @@
   }
 
   async function createRoom() {
+    const pass = $("input-master-pass").value.trim();
+    if (pass !== MASTER_PASSWORD) {
+      $("home-error").textContent = "マスター用パスワードが違います";
+      return;
+    }
     const name = $("input-name").value.trim() || "そえた";
     $("home-error").textContent = "";
     myName = name;
