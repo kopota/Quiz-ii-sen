@@ -32,11 +32,20 @@
       color: var(--text);
       min-height: 100dvh;
     }
-    .container { max-width: 480px; margin: 0 auto; padding: 12px 14px 32px; }
-    .page-subtitle {
-      text-align: center; font-size: 13px; color: var(--muted);
-      line-height: 1.5; margin: 4px 0 12px; font-weight: 500;
+    .container { max-width: 480px; margin: 0 auto; padding: 12px 14px 36px; }
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; gap: 8px;
     }
+    .top-title { font-size: 13px; color: var(--muted); font-weight: 600; line-height: 1.4; }
+    .btn-hamburger {
+      background: #fff; border: 1.5px solid #d1d5db; border-radius: 10px;
+      width: 40px; height: 40px; font-size: 20px; font-weight: 800;
+      color: var(--text); cursor: pointer; flex-shrink: 0;
+      display: grid; place-items: center;
+    }
+    .btn-hamburger:active { transform: scale(0.95); }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -88,22 +97,11 @@
       font-size: 14px; font-weight: 800; color: #92400e;
       margin: 0 0 12px; display: flex; align-items: center; gap: 6px;
     }
-    .invite-grid {
-      display: flex;
-      gap: 12px;
-      align-items: stretch;
-    }
+    .invite-grid { display: flex; gap: 12px; align-items: stretch; }
     .qr-wrap {
-      background: #fff;
-      border: 1px solid #fde68a;
-      border-radius: 12px;
-      padding: 8px;
-      text-align: center;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
+      background: #fff; border: 1px solid #fde68a; border-radius: 12px;
+      padding: 8px; text-align: center; flex-shrink: 0;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
     }
     .qr-wrap img { width: 112px; height: 112px; display: block; }
     .qr-caption { font-size: 10px; color: var(--muted); margin-top: 6px; font-weight: 700; }
@@ -112,14 +110,9 @@
       display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
     }
     .invite-url-box {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 11px;
-      color: var(--muted);
-      word-break: break-all;
-      line-height: 1.4;
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+      padding: 8px 10px; font-size: 11px; color: var(--muted);
+      word-break: break-all; line-height: 1.4;
     }
 
     /* ボタン共通 */
@@ -140,11 +133,16 @@
       background: #fff; color: var(--text);
       border: 1.5px solid #d1d5db;
     }
+    .btn-gold {
+      background: #fef3c7; color: #92400e;
+      border: 1.5px solid #fcd34d;
+    }
     .btn-line {
       background: var(--line); color: #fff;
       box-shadow: 0 2px 0 var(--line-dark);
     }
     .btn-dark { background: var(--dark); color: #fff; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border: 1.5px solid #fca5a5; }
     .btn-sm { padding: 10px 12px; font-size: 13px; border-radius: 10px; }
 
     /* 見出し・フォーム */
@@ -173,18 +171,15 @@
     .member-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
     .badge-master {
       background: #fef3c7; color: #b45309;
-      font-size: 11px; font-weight: 800;
-      padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
     }
     .badge-done {
       background: #dcfce7; color: #166534;
-      font-size: 11px; font-weight: 800;
-      padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
     }
     .badge-wait {
       background: #f3f4f6; color: var(--muted);
-      font-size: 11px; font-weight: 700;
-      padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
     }
 
     /* 問題・回答・結果 */
@@ -194,8 +189,7 @@
     }
     .badge-cat {
       display: inline-block; font-size: 11px; font-weight: 800;
-      padding: 3px 9px; border-radius: 999px;
-      background: #fce7f3; color: #be185d;
+      padding: 3px 9px; border-radius: 999px; background: #fce7f3; color: #be185d;
     }
     .unit-row { display: flex; align-items: center; gap: 8px; }
     .unit-label { font-size: 17px; font-weight: 800; white-space: nowrap; }
@@ -206,12 +200,24 @@
     }
     .result-item.median { background: #dcfce7; border-color: #22c55e; }
     .result-item.extreme { background: #fee2e2; border-color: #ef4444; }
+    .result-item.winner { background: #fef9c3; border-color: #f59e0b; }
     .result-val { font-size: 21px; font-weight: 900; }
     .result-tag { font-size: 11px; font-weight: 800; margin-left: 6px; }
     .comment-box {
       background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 12px;
       padding: 14px; font-size: 14px; line-height: 1.6;
     }
+    .goal-pill {
+      display: inline-block; font-size: 11px; font-weight: 800;
+      background: #e0f2fe; color: #0369a1; padding: 3px 9px; border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .winner-banner {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 2px solid #f59e0b; border-radius: 16px;
+      padding: 20px; text-align: center; margin-bottom: 14px;
+    }
+    .winner-name { font-size: 26px; font-weight: 900; color: #92400e; margin: 6px 0; }
     .spinner {
       width: 40px; height: 40px; border: 4px solid #e5e7eb; border-top-color: var(--primary);
       border-radius: 50%; animation: spin 0.9s linear infinite; margin: 18px auto;
@@ -219,13 +225,42 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .error-msg { color: var(--bad); font-size: 13px; font-weight: 700; margin-top: 8px; text-align: center; }
     details summary { font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
+
+    /* ハンバーガーメニュー & モーダル */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      z-index: 100; display: flex; justify-content: flex-end;
+    }
+    .drawer {
+      width: 280px; max-width: 82vw; height: 100%; background: #fff;
+      padding: 20px 16px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+    }
+    .drawer-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
+    }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 110; display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 18px; max-width: 440px; width: 100%;
+      max-height: 85dvh; overflow-y: auto; padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .rule-list { padding-left: 18px; margin: 8px 0; font-size: 14px; line-height: 1.7; }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <div id="page-subtitle" class="page-subtitle">
-    みんなの数字の「真ん中（中央値）」を狙うオンラインパーティーゲーム
+  <!-- トップバー（常設：ハンバーガーメニュー） -->
+  <div class="top-bar">
+    <div class="top-title">
+      みんなの数字の「真ん中（中央値）」を狙うオンラインパーティーゲーム
+    </div>
+    <button id="btn-menu-open" class="btn-hamburger" aria-label="メニュー">☰</button>
   </div>
 
   <!-- 接続中画面 -->
@@ -240,23 +275,31 @@
     <label for="input-name">ニックネーム</label>
     <input type="text" id="input-name" placeholder="例：そえた" maxlength="12" />
 
+    <!-- マスター再入室ボタン（履歴がある場合） -->
+    <div id="rejoin-master-panel" class="hidden mt-3">
+      <button id="btn-rejoin-master" class="btn btn-gold">👑 前回のマスター部屋（<span id="rejoin-room-code">----</span>）に再入室</button>
+    </div>
+
     <div class="mt-4">
       <label for="input-master-pass">マスター用パスワード</label>
-      <input type="password" id="input-master-pass" placeholder="パスワードを入力" autocomplete="off" />
+      <input type="password" id="input-master-pass" placeholder="パスワードを入力（作成・再入室用）" autocomplete="off" />
       <button id="btn-create-room" class="btn btn-primary mt-2">新しく部屋をつくる（マスター）</button>
     </div>
 
     <hr style="border:none; border-top:1px dashed var(--border); margin:20px 0;" />
 
-    <label for="input-room-code">4桁のルームコードで入室</label>
+    <label for="input-room-code">4桁のルームコードで入室（再入室も可）</label>
     <div class="row">
       <input type="text" id="input-room-code" placeholder="7156" inputmode="numeric" maxlength="4" style="letter-spacing:4px; text-align:center; font-weight:800;" />
       <button id="btn-join-room" class="btn btn-dark" style="width:120px; flex-shrink:0;">入室</button>
     </div>
+    <div style="font-size:11px; color:var(--muted); margin-top:6px;">
+      ※マスターとして別端末から再入室する場合は、上のパスワード欄にパスワードを入れた状態で「入室」を押してください。
+    </div>
     <div id="home-error" class="error-msg"></div>
   </div>
 
-  <!-- 共通：ダークルームヘッダーバー（ロビー・回答中・結果発表） -->
+  <!-- 共通：ダークルームヘッダーバー（ロビー・回答中・結果発表・最終結果） -->
   <div id="room-header" class="room-bar hidden">
     <div>
       <div class="room-bar-title">ルーム：<span id="bar-room-code" class="room-bar-code">----</span></div>
@@ -267,7 +310,6 @@
 
   <!-- ロビー画面 -->
   <div id="view-lobby" class="hidden">
-    <!-- 友達を招待カード -->
     <div class="invite-card">
       <div class="invite-heading">🔗 友達を招待（QRコード・URL）</div>
       <div class="invite-grid">
@@ -283,7 +325,6 @@
       </div>
     </div>
 
-    <!-- 参加メンバー & 設定カード -->
     <div class="card">
       <div class="section-title">参加メンバー（<span id="lobby-player-count">0</span>人）</div>
       <div id="lobby-players" class="member-list"></div>
@@ -297,6 +338,20 @@
           <option value="if">もしも・未来予想系</option>
           <option value="love">恋愛・人間関係系</option>
         </select>
+
+        <div class="mt-3">
+          <label for="select-end-condition">終了条件（問題数・目標点数）</label>
+          <select id="select-end-condition">
+            <option value="rounds:3">3問で終了（サクッと）</option>
+            <option value="rounds:5" selected>5問で終了（おすすめ）</option>
+            <option value="rounds:7">7問で終了（じっくり）</option>
+            <option value="rounds:10">10問で終了（ロング）</option>
+            <option value="score:300">300pt 先取で終了</option>
+            <option value="score:500">500pt 先取で終了</option>
+            <option value="score:1000">1000pt 先取で終了</option>
+            <option value="endless">エンドレス（手動で終了）</option>
+          </select>
+        </div>
 
         <details class="mt-3">
           <summary>AI司会者の設定（任意・Gemini APIキー）</summary>
@@ -320,6 +375,7 @@
   <!-- 回答中画面 -->
   <div id="view-answering" class="hidden">
     <div class="card">
+      <div id="ans-goal-pill" class="goal-pill"></div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <span class="badge-cat" id="q-category">お題</span>
         <span style="font-size:13px; font-weight:800; color:var(--muted);">第 <span id="q-round">1</span> 問</span>
@@ -353,13 +409,13 @@
       <div class="section-title">提出状況（<span id="submit-count">0</span> / <span id="total-count">0</span>）</div>
       <div id="answering-status" class="member-list"></div>
       <button id="btn-reveal" class="btn btn-primary mt-4 hidden">一斉オープン！</button>
-      <button id="btn-leave-answering" class="btn btn-outline mt-3">退出する</button>
     </div>
   </div>
 
   <!-- 結果発表画面 -->
   <div id="view-revealed" class="hidden">
     <div class="card">
+      <div id="rev-goal-pill" class="goal-pill"></div>
       <div style="font-size:12px; font-weight:700; color:var(--muted);" id="rev-q-text"></div>
       <h2 class="mt-2">結果発表！</h2>
       <div id="results-list"></div>
@@ -377,11 +433,66 @@
       <div class="section-title">現在のスコア</div>
       <div id="scoreboard"></div>
       <button id="btn-next-round" class="btn btn-primary mt-4 hidden">次の問題へ！</button>
+      <button id="btn-finish-game" class="btn btn-gold mt-2 hidden">🏆 ここで終了して最終結果へ</button>
       <div id="guest-next-wait" class="hidden" style="text-align:center; font-size:13px; color:var(--muted); margin-top:12px;">
-        マスターが次の問題へ進むのを待っています...
+        マスターが次へ進むのを待っています...
       </div>
-      <button id="btn-leave-revealed" class="btn btn-outline mt-3">退出する</button>
     </div>
+  </div>
+
+  <!-- 最終結果画面 -->
+  <div id="view-finished" class="hidden">
+    <div class="winner-banner">
+      <div style="font-size:13px; font-weight:800; color:#b45309;">🏆 ゲーム終了！優勝 🏆</div>
+      <div id="winner-name" class="winner-name">---</div>
+      <div id="winner-score" style="font-size:15px; font-weight:800; color:#92400e;"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">最終ランキング</div>
+      <div id="final-scoreboard"></div>
+      <button id="btn-play-again" class="btn btn-primary mt-4 hidden">もう一度遊ぶ（ロビーへ戻る）</button>
+      <div id="guest-finish-wait" class="hidden" style="text-align:center; font-size:13px; color:var(--muted); margin-top:12px;">
+        マスターが次のゲームを準備するのを待っています...
+      </div>
+      <button id="btn-leave-finished" class="btn btn-outline mt-3">退出する</button>
+    </div>
+  </div>
+</div>
+
+<!-- ハンバーガーメニュー（ドロワー） -->
+<div id="menu-overlay" class="overlay hidden">
+  <div class="drawer">
+    <div class="drawer-header">
+      <strong style="font-size:16px;">メニュー</strong>
+      <button id="btn-menu-close" class="btn-hamburger" style="width:34px; height:34px; font-size:16px;">×</button>
+    </div>
+    <button id="menu-rules" class="btn btn-outline">📖 ルール説明</button>
+    <button id="menu-home" class="btn btn-outline">🏠 ホームに戻る</button>
+    <button id="menu-logout" class="btn btn-danger">🚪 ログアウト（退出）</button>
+    <div style="margin-top:auto; font-size:11px; color:var(--muted); line-height:1.5;">
+      ※「ホームに戻る」は部屋情報を保持したまま移動します。完全に出るときは「ログアウト（退出）」を押してください。
+    </div>
+  </div>
+</div>
+
+<!-- ルール説明モーダル -->
+<div id="rules-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="drawer-header" style="border-bottom:none; padding-bottom:4px; margin-bottom:4px;">
+      <h2 style="margin:0;">📖 ルール説明</h2>
+      <button id="btn-rules-close" class="btn-hamburger" style="width:34px; height:34px; font-size:16px;">×</button>
+    </div>
+    <p style="font-size:14px; line-height:1.6; margin:4px 0 10px;">
+      答えがハッキリ決まっていない質問にみんなで数字を出し合い、<strong>全員の真ん中（中央値）</strong>を狙うパーティーゲームです。
+    </p>
+    <ul class="rule-list">
+      <li><strong>🎯 中央値（ピッタリ真ん中）：+100pt</strong><br />人数が偶数のときは真ん中2人のうち大きい方。同じ数字の人も全員+100ptです。</li>
+      <li><strong>⬆ 最大 / ⬇ 最小（一番ズレた人）：-50pt</strong><br />回答の種類が3種類以上あるときに適用されます。</li>
+      <li><strong>🏁 終了条件</strong><br />マスターがロビーで設定した「問題数（3/5/7/10問）」「目標点数（300/500/1000pt）」「エンドレス」で終了します。</li>
+      <li><strong>🔄 マスターの再入室</strong><br />誤って戻っても、ホーム画面の「前回のマスター部屋に再入室」ボタンか、パスワード＋4桁のコードで復帰できます。</li>
+    </ul>
+    <button id="btn-rules-ok" class="btn btn-primary mt-3">閉じる</button>
   </div>
 </div>
 
@@ -404,7 +515,6 @@
     appId: "1:1032003567250:web:52d6344fafe82756fcb04b"
   };
 
-  // 内蔵フォールバック問題集（外部JSONが無い・読み込み失敗時用）
   const FALLBACK_QUESTIONS = [
     { category: "borderline", text: "「老舗」と呼べるのは、創業何年以上のお店？", unit: "年" },
     { category: "borderline", text: "「きれい好き」とは、1週間に何回掃除する人？", unit: "回" },
@@ -446,11 +556,38 @@
   const $ = (id) => document.getElementById(id);
 
   function showView(name) {
-    ["loading", "home", "lobby", "answering", "revealed"].forEach(v => {
+    ["loading", "home", "lobby", "answering", "revealed", "finished"].forEach(v => {
       $("view-" + v).classList.toggle("hidden", v !== name);
     });
-    const inRoom = (name === "lobby" || name === "answering" || name === "revealed");
+    const inRoom = (name === "lobby" || name === "answering" || name === "revealed" || name === "finished");
     $("room-header").classList.toggle("hidden", !inRoom);
+    if (name === "home") updateRejoinMasterPanel();
+  }
+
+  function updateRejoinMasterPanel() {
+    const saved = localStorage.getItem("iisen_last_master_room") || "";
+    const show = /^\d{4}$/.test(saved);
+    $("rejoin-master-panel").classList.toggle("hidden", !show);
+    if (show) $("rejoin-room-code").textContent = saved;
+  }
+
+  function formatEndCondition(endType, endValue) {
+    if (endType === "rounds") return `全${endValue}問`;
+    if (endType === "score") return `${endValue}pt 先取`;
+    return "エンドレス";
+  }
+
+  function isGameEndReached() {
+    if (!roomData) return false;
+    const endType = roomData.endType || "rounds";
+    const endValue = Number(roomData.endValue || 5);
+    if (endType === "rounds") {
+      return (roomData.round || 0) >= endValue;
+    }
+    if (endType === "score") {
+      return playersList.some(p => (p.score || 0) >= endValue);
+    }
+    return false;
   }
 
   function buildJoinUrl(code) {
@@ -476,7 +613,6 @@
     }[s]));
   }
 
-  // 外部お題ファイル（questions_1.json / questions_2.json / questions.json）があれば自動読み込み
   async function loadExternalQuestions() {
     const files = ["./questions_1.json", "./questions_2.json", "./questions.json"];
     const merged = [];
@@ -657,6 +793,8 @@
       phase: "lobby",
       round: 0,
       theme: "all",
+      endType: "rounds",
+      endValue: 5,
       question: null,
       aiComment: "",
       createdAt: serverTimestamp()
@@ -667,22 +805,33 @@
       submitted: false,
       joinedAt: serverTimestamp()
     });
+    localStorage.setItem("iisen_last_master_room", code);
     enterRoom(code);
   }
 
-  async function joinRoom() {
-    const name = $("input-name").value.trim();
-    const code = $("input-room-code").value.trim();
+  async function joinRoom(overrideCode = null, forceMasterClaim = false) {
+    const name = $("input-name").value.trim() || "そえた";
+    const code = (overrideCode || $("input-room-code").value).trim();
     if (!name) return ($("home-error").textContent = "ニックネームを入力してください");
     if (!/^\d{4}$/.test(code)) return ($("home-error").textContent = "4桁のルームコードを入力してください");
     $("home-error").textContent = "";
     myName = name;
     localStorage.setItem("iisen_name", myName);
 
-    const roomSnap = await getDoc(doc(db, "rooms", code));
+    const roomRef = doc(db, "rooms", code);
+    const roomSnap = await getDoc(roomRef);
     if (!roomSnap.exists()) {
       return ($("home-error").textContent = "そのルームコードは見つかりませんでした");
     }
+
+    // マスター用パスワードが入力されている、または前回マスター再入室ボタン経由ならマスター権限を引き継ぐ
+    const passInput = $("input-master-pass").value.trim();
+    const shouldClaimMaster = forceMasterClaim || (passInput === MASTER_PASSWORD);
+    if (shouldClaimMaster) {
+      await updateDoc(roomRef, { hostUid: myUid });
+      localStorage.setItem("iisen_last_master_room", code);
+    }
+
     const pRef = doc(db, "rooms", code, "players", myUid);
     const pSnap = await getDoc(pRef);
     if (!pSnap.exists()) {
@@ -720,7 +869,15 @@
     });
   }
 
-  function leaveRoom() {
+  // ホームに戻る（部屋情報・マスター再入室履歴は残す）
+  function goHomeKeepingState() {
+    if (unsubRoom) unsubRoom();
+    if (unsubPlayers) unsubPlayers();
+    showView("home");
+  }
+
+  // ログアウト（完全に退出してURLのroomも消す）
+  function logoutAndLeave() {
     if (unsubRoom) unsubRoom();
     if (unsubPlayers) unsubPlayers();
     currentRoomId = null;
@@ -739,6 +896,8 @@
     if (!roomData) return;
     const isHost = roomData.hostUid === myUid;
     $("bar-room-code").textContent = currentRoomId;
+
+    const endLabel = formatEndCondition(roomData.endType || "rounds", roomData.endValue || 5);
 
     if (roomData.phase === "lobby") {
       showView("lobby");
@@ -773,7 +932,8 @@
 
     if (roomData.phase === "answering") {
       showView("answering");
-      $("bar-room-status").textContent = `第${roomData.round}問・回答中`;
+      $("bar-room-status").textContent = `第${roomData.round}問・回答中（${endLabel}）`;
+      $("ans-goal-pill").textContent = `終了条件：${endLabel}`;
 
       const q = roomData.question || { text: "読み込み中...", unit: "", category: "all" };
       const catLabel = {
@@ -819,10 +979,20 @@
 
     if (roomData.phase === "revealed") {
       showView("revealed");
-      $("bar-room-status").textContent = `第${roomData.round}問・結果発表`;
+      const reachedEnd = isGameEndReached();
+      $("bar-room-status").textContent = `第${roomData.round}問・結果発表（${endLabel}）`;
+      $("rev-goal-pill").textContent = reachedEnd ? `🎉 終了条件達成（${endLabel}）` : `終了条件：${endLabel}`;
       $("rev-q-text").textContent = `第${roomData.round}問：${roomData.question?.text || ""}`;
       $("rev-comment").textContent = roomData.aiComment || "集計中...";
-      $("btn-next-round").classList.toggle("hidden", !isHost);
+
+      if (isHost) {
+        $("btn-next-round").classList.toggle("hidden", reachedEnd);
+        $("btn-finish-game").classList.toggle("hidden", false);
+        $("btn-finish-game").textContent = reachedEnd ? "🏆 最終結果を見る！" : "🏁 ここで終了して最終結果へ";
+      } else {
+        $("btn-next-round").classList.add("hidden");
+        $("btn-finish-game").classList.add("hidden");
+      }
       $("guest-next-wait").classList.toggle("hidden", isHost);
 
       const sortedScores = [...playersList].sort((a, b) => (b.score || 0) - (a.score || 0));
@@ -834,6 +1004,26 @@
         lastRevealedRoundProcessed = roomData.round;
         loadAndRenderReveal(isHost, roomData.round);
       }
+      return;
+    }
+
+    if (roomData.phase === "finished") {
+      showView("finished");
+      $("bar-room-status").textContent = "最終結果発表";
+      const sortedScores = [...playersList].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const topScore = sortedScores[0]?.score ?? 0;
+      const winners = sortedScores.filter(p => (p.score ?? 0) === topScore);
+      $("winner-name").textContent = winners.map(w => w.name).join("・") || "---";
+      $("winner-score").textContent = `${topScore} pt`;
+
+      $("final-scoreboard").innerHTML = sortedScores.map((p, idx) => {
+        const isWin = (p.score ?? 0) === topScore;
+        const medal = idx === 0 ? "🥇 " : (idx === 1 ? "🥈 " : (idx === 2 ? "🥉 " : `${idx + 1}. `));
+        return `<div class="result-item ${isWin ? "winner" : ""}"><span>${medal}${escapeHtml(p.name)}</span><strong>${p.score || 0} pt</strong></div>`;
+      }).join("");
+
+      $("btn-play-again").classList.toggle("hidden", !isHost);
+      $("guest-finish-wait").classList.toggle("hidden", isHost);
     }
   }
 
@@ -904,6 +1094,10 @@
 
   async function startNewRound() {
     const theme = $("select-theme").value;
+    const endRaw = $("select-end-condition").value;
+    const [endType, endValStr] = endRaw.split(":");
+    const endValue = endValStr ? Number(endValStr) : 0;
+
     const keyInput = $("input-api-key").value.trim();
     if (keyInput) localStorage.setItem("iisen_gemini_key", keyInput);
     else localStorage.removeItem("iisen_gemini_key");
@@ -923,19 +1117,61 @@
       phase: "answering",
       round: nextRound,
       theme,
+      endType,
+      endValue,
       question: q,
       aiComment: ""
     });
     await batch.commit();
   }
 
-  // イベント紐付け
+  async function resetToLobby() {
+    const batch = writeBatch(db);
+    for (const p of playersList) {
+      batch.update(doc(db, "rooms", currentRoomId, "players", p.uid), { score: 0, submitted: false });
+    }
+    batch.update(doc(db, "rooms", currentRoomId), {
+      phase: "lobby",
+      round: 0,
+      question: null,
+      aiComment: ""
+    });
+    await batch.commit();
+  }
+
+  // ハンバーガーメニュー制御
+  const openMenu = () => $("menu-overlay").classList.remove("hidden");
+  const closeMenu = () => $("menu-overlay").classList.add("hidden");
+  $("btn-menu-open").addEventListener("click", openMenu);
+  $("btn-menu-close").addEventListener("click", closeMenu);
+  $("menu-overlay").addEventListener("click", (e) => {
+    if (e.target === $("menu-overlay")) closeMenu();
+  });
+  $("menu-rules").addEventListener("click", () => {
+    closeMenu();
+    $("rules-modal").classList.remove("hidden");
+  });
+  $("btn-rules-close").addEventListener("click", () => $("rules-modal").classList.add("hidden"));
+  $("btn-rules-ok").addEventListener("click", () => $("rules-modal").classList.add("hidden"));
+  $("menu-home").addEventListener("click", () => {
+    closeMenu();
+    goHomeKeepingState();
+  });
+  $("menu-logout").addEventListener("click", () => {
+    closeMenu();
+    logoutAndLeave();
+  });
+
+  // 各種イベント
   $("btn-refresh").addEventListener("click", refreshCurrentRoom);
   $("btn-create-room").addEventListener("click", createRoom);
-  $("btn-join-room").addEventListener("click", joinRoom);
-  $("btn-leave-lobby").addEventListener("click", leaveRoom);
-  $("btn-leave-answering").addEventListener("click", leaveRoom);
-  $("btn-leave-revealed").addEventListener("click", leaveRoom);
+  $("btn-rejoin-master").addEventListener("click", () => {
+    const code = localStorage.getItem("iisen_last_master_room") || "";
+    if (code) joinRoom(code, true);
+  });
+  $("btn-join-room").addEventListener("click", () => joinRoom());
+  $("btn-leave-lobby").addEventListener("click", logoutAndLeave);
+  $("btn-leave-finished").addEventListener("click", logoutAndLeave);
   $("btn-copy-link").addEventListener("click", async () => {
     await navigator.clipboard.writeText(buildJoinUrl(currentRoomId));
     $("btn-copy-link").textContent = "✅ コピーしました！";
@@ -987,6 +1223,20 @@
       alert("次の問題エラー: " + e.message);
     } finally {
       $("btn-next-round").disabled = false;
+    }
+  });
+  $("btn-finish-game").addEventListener("click", async () => {
+    await updateDoc(doc(db, "rooms", currentRoomId), { phase: "finished" });
+  });
+  $("btn-play-again").addEventListener("click", async () => {
+    $("btn-play-again").disabled = true;
+    try {
+      await resetToLobby();
+    } catch (e) {
+      console.error(e);
+      alert("リセットエラー: " + e.message);
+    } finally {
+      $("btn-play-again").disabled = false;
     }
   });
 
